@@ -1,5 +1,7 @@
 package com.itproject.HospitalManagement.service;
 
+import com.itproject.HospitalManagement.dto.AppointmentResponseDto;
+import com.itproject.HospitalManagement.dto.CreateAppointmentRequestDto;
 import com.itproject.HospitalManagement.entity.Appointment;
 import com.itproject.HospitalManagement.entity.Doctor;
 import com.itproject.HospitalManagement.entity.Patient;
@@ -8,6 +10,7 @@ import com.itproject.HospitalManagement.repository.DoctorRepository;
 import com.itproject.HospitalManagement.repository.PatientRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,15 +20,21 @@ public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
+    private final ModelMapper modelMapper;
 
     @Transactional
-    public Appointment createNewAppointment(Appointment appointment, Long doctorId, Long patientId) {
+    public AppointmentResponseDto createNewAppointment(CreateAppointmentRequestDto createAppointmentRequestDto) {
+
+        Long doctorId = createAppointmentRequestDto.getDoctorId();
+        Long patientId = createAppointmentRequestDto.getPatientId();
+
         Doctor doctor = doctorRepository.findById(doctorId).orElseThrow(() -> new RuntimeException("Doctor not found"));
         Patient patient = patientRepository.findById(patientId).orElseThrow(() -> new RuntimeException("Patient not found"));
 
-        if(appointment.getId() != null) {
-            throw new IllegalArgumentException("New appointment cannot already have an ID");
-        }
+        Appointment appointment = Appointment.builder()
+                        .appointmentTime(createAppointmentRequestDto.getAppointmentTime())
+                                .reason(createAppointmentRequestDto.getReason())
+                                        .build();
 
         appointment.setDoctor(doctor);
         appointment.setPatient(patient);
@@ -33,7 +42,8 @@ public class AppointmentService {
         patient.getAppointments().add(appointment); // maintain bidirectional relationship
         doctor.getAppointments().add(appointment); // maintain bidirectional relationship
 
-        return appointmentRepository.save(appointment);
+        appointment = appointmentRepository.save(appointment);
+        return modelMapper.map(appointment, AppointmentResponseDto.class);
     }
 
     @Transactional

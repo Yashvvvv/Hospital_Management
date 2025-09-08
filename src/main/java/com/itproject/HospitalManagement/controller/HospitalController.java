@@ -1,0 +1,22 @@
+package com.itproject.HospitalManagement.controller;
+
+import com.itproject.HospitalManagement.dto.DoctorResponseDto;
+import com.itproject.HospitalManagement.service.DoctorService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RequiredArgsConstructor
+@RequestMapping("/public")
+@RestController
+public class HospitalController {
+
+    private final DoctorService doctorService;
+
+    public ResponseEntity<List<DoctorResponseDto>> getAllDoctors(){
+        return ResponseEntity.ok(doctorService.getAllDoctors());
+    }
+}

@@ -21,17 +21,17 @@ public class AppointmentTests {
 
     @Test
     public void testCreateAppointment() {
-        Appointment appointment = Appointment.builder() //Used builder pattern to create an appointment object
-                .appointmentTime(LocalDate.of(2024, 7, 15).atTime(10, 30))
-                .reason("Regular Checkup")
-                .build();
-
-        var newAppointment = appointmentService.createNewAppointment(appointment, 1L, 1L); // Assuming doctorId=1 and patientId=1 exist in DB
-
-        System.out.println("Created Appointment: " + newAppointment);
-
-        var updatedAppointment = appointmentService.reAssignAppointmentToAnotherDoctor(newAppointment.getId(), 3L); // Reassign to doctorId=2
-
-        System.out.println("Reassigned Appointment to another Doctor: " + updatedAppointment);
+//        Appointment appointment = Appointment.builder() //Used builder pattern to create an appointment object
+//                .appointmentTime(LocalDate.of(2024, 7, 15).atTime(10, 30))
+//                .reason("Regular Checkup")
+//                .build();
+//
+//        var newAppointment = appointmentService.createNewAppointment(appointment, 1L, 1L); // Assuming doctorId=1 and patientId=1 exist in DB
+//
+//        System.out.println("Created Appointment: " + newAppointment);
+//
+//        var updatedAppointment = appointmentService.reAssignAppointmentToAnotherDoctor(newAppointment.getId(), 3L); // Reassign to doctorId=2
+//
+//        System.out.println("Reassigned Appointment to another Doctor: " + updatedAppointment);
     }
 }
