@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### AI-Generated Documentation & Summary Files ###
+PROJECT_ANALYSIS_SUMMARY.md
+PROJECT_IMPROVEMENT_GUIDE.md
+TEST_FIXES_SUMMARY.md
+TESTING_SUMMARY.md
+*_SUMMARY.md
+*_GUIDE.md
+*_ANALYSIS.md
+AI_*.md

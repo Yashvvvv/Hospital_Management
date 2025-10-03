@@ -46,7 +46,7 @@ public class PatientTests {
 
         Page<Patient> patientList = patientRepository.findAllPatients(PageRequest.of(0, 5, Sort.by("name")));
         for(Patient patient : patientList){
-            System.out.println(patient);
+            System.out.println("Patient ID: " + patient.getId() + ", Name: " + patient.getName());
         }
 
 

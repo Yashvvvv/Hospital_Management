@@ -5,16 +5,19 @@ import com.itproject.HospitalManagement.dto.CreateAppointmentRequestDto;
 import com.itproject.HospitalManagement.entity.Appointment;
 import com.itproject.HospitalManagement.entity.Doctor;
 import com.itproject.HospitalManagement.entity.Patient;
+import com.itproject.HospitalManagement.error.ResourceNotFoundException;
 import com.itproject.HospitalManagement.repository.AppointmentRepository;
 import com.itproject.HospitalManagement.repository.DoctorRepository;
 import com.itproject.HospitalManagement.repository.PatientRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
@@ -28,8 +31,12 @@ public class AppointmentService {
         Long doctorId = createAppointmentRequestDto.getDoctorId();
         Long patientId = createAppointmentRequestDto.getPatientId();
 
-        Doctor doctor = doctorRepository.findById(doctorId).orElseThrow(() -> new RuntimeException("Doctor not found"));
-        Patient patient = patientRepository.findById(patientId).orElseThrow(() -> new RuntimeException("Patient not found"));
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found with id: " + doctorId));
+        Patient patient = patientRepository.findById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found with id: " + patientId));
+
+        log.info("Creating appointment for patient {} with doctor {}", patientId, doctorId);
 
         Appointment appointment = Appointment.builder()
                         .appointmentTime(createAppointmentRequestDto.getAppointmentTime())
@@ -39,8 +46,8 @@ public class AppointmentService {
         appointment.setDoctor(doctor);
         appointment.setPatient(patient);
 
-        patient.getAppointments().add(appointment); // maintain bidirectional relationship
-        doctor.getAppointments().add(appointment); // maintain bidirectional relationship
+        patient.getAppointments().add(appointment);
+        doctor.getAppointments().add(appointment);
 
         appointment = appointmentRepository.save(appointment);
         return modelMapper.map(appointment, AppointmentResponseDto.class);
@@ -48,13 +55,14 @@ public class AppointmentService {
 
     @Transactional
     public Appointment reAssignAppointmentToAnotherDoctor(Long appointmentId, Long DoctorId) {
-        Doctor doctor = doctorRepository.findById(DoctorId).orElseThrow(() -> new RuntimeException("Doctor not found"));
-        Appointment appointment = appointmentRepository.findById(appointmentId).orElseThrow(() -> new RuntimeException("Appointment not found"));
+        Doctor doctor = doctorRepository.findById(DoctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found with id: " + DoctorId));
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found with id: " + appointmentId));
 
-        appointment.setDoctor(doctor); //This will automatically call the update, because it's dirty in a transactional context
+        appointment.setDoctor(doctor);
+        doctor.getAppointments().add(appointment);
 
-        doctor.getAppointments().add(appointment); // maintain bidirectional relationship
-
-        return appointment; //No need as we are in a transactional context
+        return appointment;
     }
 }
